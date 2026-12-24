@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAY'S CRUNCH LAB — Curved 3D Fan Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0e090a;
+      --cream: #f3efe6;
+      --cream-ink: #151210;
+      --obsidian: #12120e;
+      --gold: #ffd600;
+      --lays-red: #d91424;
+      --border-light: rgba(255, 255, 255, 0.16);
+      --border-dark: rgba(21, 18, 16, 0.14);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-lift: cubic-bezier(0.77, 0, 0.175, 1);
+      --font-display: 'Syne', 'Inter', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-dark);
+      color: #fff;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* =========================================================================
+       1. OPENING INTRO (00:00–00:02)
+       ========================================================================= */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 45%, #8f0a17 0%, #3d0309 54%, #120204 100%);
+      transition: transform 0.85s var(--ease-lift), opacity 0.55s var(--ease-out);
+      overflow: hidden;
+    }
+    .intro-overlay.is-flash {
+      background: var(--gold);
+    }
+    .intro-overlay.is-done {
+      transform: translate3d(0, -104%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .intro-skip {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      z-index: 5;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+    .intro-counter {
+      position: absolute;
+      bottom: 24px;
+      right: 28px;
+      z-index: 5;
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.04em;
+    }
+    .intro-overlay.is-flash .intro-counter,
+    .intro-overlay.is-flash .intro-skip {
+      color: #151210;
+      border-color: rgba(21, 18, 16, 0.25);
+    }
+    .intro-floating-chips {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .intro-chip-item {
+      position: absolute;
+      width: 68px;
+      height: 54px;
+      opacity: 0.9;
+      animation: chipFloat 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
+    }
+    @keyframes chipFloat {
+      0%, 100% { transform: translateY(0) rotate(-10deg); }
+      50% { transform: translateY(-18px) rotate(12deg); }
+    }
+    .intro-logo-center {
+      position: relative;
+      z-index: 3;
+      transform: scale(0.9);
+      transition: transform 0.45s var(--ease-out), opacity 0.35s;
+      filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.42));
+    }
+    .intro-overlay.is-flash .intro-logo-center {
+      transform: scale(1.12);
+    }
+
+    /* =========================================================================
+       2. MINIMAL STICKY HEADER
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(14, 9, 10, 0.72);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .nav-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .brand-pill {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #151210;
+      font-weight: 900;
+      font-size: 0.62rem;
+      letter-spacing: -0.02em;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .brand-pill::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--lays-red);
+      z-index: 0;
+      border-radius: 2px;
+    }
+    .brand-pill span { position: relative; z-index: 1; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+    .brand-text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(0.82rem, 2vw, 1.02rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .brand-text small { color: var(--gold); font-weight: 800; }
+    .nav-links {
+      display: none;
+      gap: 20px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+    }
+    .nav-links a:hover { color: #fff; }
+    @media (min-width: 980px) { .nav-links { display: flex; } }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-pill:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn-bag {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff;
+      color: #151210;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .bag-badge {
+      min-width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background: var(--lays-red);
+      color: #fff;
+      font-size: 0.68rem;
+      display: inline-grid;
+      place-items: center;
+      padding: 0 5px;
+    }
+
+    /* =========================================================================
+       3. HERO CURVED 3D FAN SWIPE CAROUSEL
+       ========================================================================= */
+    .hero-fan {
+      position: relative;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 16px 36px;
+      background: radial-gradient(circle at 50% 42%, var(--hero-c1, #b30a1a) 0%, var(--hero-c2, #3b0208) 72%, #130204 100%);
+      transition: background 0.65s var(--ease-out);
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .hero-rings {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .hero-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+    .hero-ring.r1 { width: 42vw; height: 42vw; min-width: 320px; min-height: 320px; }
+    .hero-ring.r2 { width: 64vw; height: 64vw; min-width: 490px; min-height: 490px; }
+    .hero-ring.r3 { width: 86vw; height: 86vw; min-width: 680px; min-height: 680px; opacity: 0.6; }
+
+    .hero-kicker {
+      position: relative;
+      z-index: 5;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .fan-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1440px;
+      height: clamp(270px, 44vw, 410px);
+      margin: 8px 0 0;
+      z-index: 10;
+      cursor: grab;
+    }
+    .fan-stage:active { cursor: grabbing; }
+
+    .fan-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(148px, 17.5vw, 224px);
+      aspect-ratio: 0.72 / 1;
+      margin-left: calc(clamp(148px, 17.5vw, 224px) * -0.5);
+      margin-top: calc(clamp(148px, 17.5vw, 224px) / 0.72 * -0.5);
+      transform-origin: center center;
+      transition: transform 0.62s var(--ease-out), opacity 0.45s var(--ease-out), filter 0.45s var(--ease-out);
+      will-change: transform, opacity;
+      cursor: pointer;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 38px rgba(0, 0, 0, 0.48);
+    }
+    .fan-card.is-dragging { transition: none; }
+    .fan-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-bottom-hud {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .hero-title-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 4vw, 48px);
+    }
+    .circle-arrow {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.22);
+      color: #fff;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .circle-arrow:hover { background: rgba(255, 255, 255, 0.18); transform: scale(1.06); }
+    .hero-flavor-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5.8vw, 4.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      margin: 0;
+      min-width: min(72vw, 520px);
+    }
+    .hero-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .hero-price-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .btn-cta-gold {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #151210;
+      font-weight: 900;
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: transform 0.2s;
+    }
+    .btn-cta-gold:hover { transform: translateY(-1px); }
+    .hero-outline-num {
+      position: absolute;
+      right: clamp(16px, 4vw, 52px);
+      bottom: clamp(14px, 3vw, 32px);
+      font-family: var(--font-display);
+      font-size: clamp(4.2rem, 11vw, 8.8rem);
+      line-height: 0.82;
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.36);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* =========================================================================
+       4. NUMBERED EDITORIAL CHAPTERS (01–04)
+       ========================================================================= */
+    .chapters-section {
+      background: linear-gradient(180deg, #5e0812 0%, #8f1022 48%, #3c060c 100%);
+      padding: 84px 20px;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+    .chapter-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+      min-height: 360px;
+      padding: clamp(28px, 4vw, 52px);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(18, 4, 6, 0.32);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    @media (min-width: 860px) {
+      .chapter-card { grid-template-columns: 1.1fr 0.9fr; }
+    }
+    .chapter-ghost-num {
+      position: absolute;
+      right: 22px;
+      top: 6px;
+      font-family: var(--font-display);
+      font-size: clamp(5.5rem, 14vw, 11rem);
+      line-height: 0.85;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+    }
+    .chapter-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 800;
+    }
+    .chapter-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.6vw, 3.6rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+      margin: 10px 0 14px;
+    }
+    .chapter-copy {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.86);
+      max-width: 46ch;
+    }
+    .chapter-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .chapter-visual img {
+      width: min(230px, 46vw);
+      aspect-ratio: 5 / 7;
+      object-fit: cover;
+      border-radius: 18px;
+      box-shadow: 0 28px 42px rgba(0, 0, 0, 0.48);
+    }
+    .chapter-visual img.wide-photo {
+      width: min(360px, 78vw);
+      aspect-ratio: 4 / 3;
+    }
+    .speed-readout {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 214, 0, 0.35);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .speed-readout strong { color: var(--gold); font-family: var(--font-display); font-size: 1.35rem; }
+
+    /* =========================================================================
+       5. GRAB A BAG CREAM EDITORIAL GRID
+       ========================================================================= */
+    .cream-section {
+      background: var(--cream);
+      color: var(--cream-ink);
+      padding: 84px 20px;
+    }
+    .cream-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5.2vw, 4.2rem);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    .grab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 32px;
+    }
+    @media (min-width: 720px) { .grab-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 1080px) { .grab-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
+    .grab-card {
+      border-radius: 22px;
+      padding: 20px 16px 16px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+      cursor: pointer;
+    }
+    .grab-card:hover { transform: translateY(-5px); box-shadow: 0 22px 40px rgba(0,0,0,0.2); }
+    .grab-card-name {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      line-height: 1.08;
+      text-transform: uppercase;
+      min-height: 2.2em;
+    }
+    .grab-card img {
+      width: 100%;
+      max-width: 158px;
+      aspect-ratio: 5 / 7;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 16px 24px rgba(0,0,0,0.34);
+    }
+    .grab-card-foot {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.22);
+    }
+
+    /* =========================================================================
+       6. BUILD YOUR 3 PACK & SAVE $1.49 (DARK BUILDER)
+       ========================================================================= */
+    .bundle-card {
+      margin-top: 56px;
+      background: var(--obsidian);
+      color: #fff;
+      border-radius: 30px;
+      padding: clamp(24px, 4.5vw, 48px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    @media (min-width: 960px) { .bundle-card { grid-template-columns: 1.05fr 0.95fr; align-items: center; } }
+    .bundle-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+    @media (min-width: 520px) { .bundle-mini-grid { grid-template-columns: repeat(4, 1fr); } }
+    .mini-pick {
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.14);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .mini-pick:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .mini-pick img { width: 58px; height: 78px; object-fit: cover; border-radius: 8px; }
+    .bundle-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .bundle-slot {
+      min-height: 168px;
+      border-radius: 18px;
+      border: 2px dashed rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .bundle-slot.filled { border-style: solid; border-color: var(--gold); background: rgba(255, 214, 0, 0.08); }
+    .bundle-slot img { width: 78px; height: 104px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; }
+    .bundle-slot .rem-link { color: var(--gold); text-decoration: underline; font-size: 0.68rem; margin-top: 4px; }
+
+    /* =========================================================================
+       7. PICK YOUR CRUNCH HORIZONTAL SHELF
+       ========================================================================= */
+    .shelf-strip {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      border-top: 1px solid var(--border-dark);
+      border-bottom: 1px solid var(--border-dark);
+      margin-top: 28px;
+    }
+    .shelf-item {
+      flex: 0 0 clamp(210px, 24vw, 260px);
+      scroll-snap-align: start;
+      padding: 28px 18px;
+      border-right: 1px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .shelf-item img { width: 144px; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 14px; box-shadow: 0 16px 24px rgba(0,0,0,0.18); }
+    .shelf-item strong { font-family: var(--font-display); font-size: 0.9rem; text-transform: uppercase; }
+
+    /* =========================================================================
+       8. Q&A + NEWSLETTER DROP + FOOTER
+       ========================================================================= */
+    .qa-list { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+    .qa-item {
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .qa-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .qa-item summary::-webkit-details-marker { display: none; }
+    .qa-item summary::after { content: '+'; font-size: 1.3rem; color: var(--lays-red); }
+    .qa-item[open] summary::after { content: '−'; }
+    .qa-item p { margin: 0; padding: 0 20px 18px; color: rgba(21,18,16,0.72); line-height: 1.6; }
+
+    .newsletter-section {
+      background: linear-gradient(135deg, #5d2c36 0%, #261419 56%, #140b0e 100%);
+      padding: 84px 20px;
+    }
+    .newsletter-grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (min-width: 860px) { .newsletter-grid { grid-template-columns: 1.15fr 0.85fr; } }
+    .newsletter-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5.8vw, 4.8rem);
+      line-height: 0.92;
+      text-transform: uppercase;
+      margin: 0 0 18px;
+    }
+    .newsletter-form { display: flex; flex-wrap: wrap; gap: 10px; max-width: 460px; }
+    .newsletter-form input {
+      flex: 1 1 220px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(0,0,0,0.34);
+    }
+
+    .site-footer {
+      position: relative;
+      background: linear-gradient(180deg, #4b0811 0%, #0b0405 100%);
+      padding: 72px 20px 36px;
+      overflow: hidden;
+    }
+    .footer-ghost {
+      position: absolute;
+      left: 50%;
+      bottom: -24px;
+      transform: translateX(-50%);
+      font-family: var(--font-display);
+      font-size: clamp(4.5rem, 18vw, 15rem);
+      line-height: 0.82;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .footer-grid {
+      position: relative;
+      z-index: 2;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 28px;
+    }
+    .footer-col h4 {
+      margin: 0 0 12px;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .footer-col a { display: block; margin-bottom: 8px; font-size: 0.9rem; color: rgba(255,255,255,0.78); }
+    .footer-credit {
+      position: relative;
+      z-index: 2;
+      max-width: 1320px;
+      margin: 40px auto 0;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      color: rgba(243, 239, 230, 0.86);
+    }
+    .footer-credit strong {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       10. BAG DRAWER & CLEAN LIVE PREVIEW MODAL
+       ========================================================================= */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+    }
+    .backdrop.open { display: flex; }
+    .drawer-backdrop { justify-content: flex-end; }
+    .drawer-panel {
+      width: min(420px, 100vw);
+      height: 100%;
+      background: #140f10;
+      border-left: 1px solid var(--border-light);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .bag-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .bag-item {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      background: rgba(255,255,255,0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-backdrop { place-items: center; padding: 18px; }
+    .modal-card {
+      width: min(1080px, 100%);
+      height: min(82vh, 760px);
+      background: #140f10;
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-light);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .modal-card iframe { flex: 1; width: 100%; border: 0; background: var(--bg-dark); }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      z-index: 100;
+      background: var(--gold);
+      color: #151210;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="introOverlay" class="intro-overlay" data-preview-strip="true" aria-label="Lay's Crunch Lab intro">
+    <button id="skipIntroBtn" class="intro-skip" type="button">Skip Intro</button>
+    <div id="introChips" class="intro-floating-chips"></div>
+    <div class="intro-logo-center" id="introLogo">
+      <svg width="164" height="164" viewBox="0 0 180 180" aria-hidden="true">
+        <circle cx="90" cy="90" r="76" fill="#FFD600" stroke="#FFF4B0" stroke-width="4" />
+        <rect x="8" y="66" width="164" height="46" rx="8" fill="#D91424" transform="rotate(-6 90 90)" />
+        <text x="90" y="99" text-anchor="middle" fill="#FFFFFF" font-family="Syne, Inter, sans-serif" font-weight="800" font-size="38" letter-spacing="-1">Lay's</text>
+      </svg>
+    </div>
+    <div id="introCounter" class="intro-counter tabular">000</div>
+  </div>
+
+  <header class="site-header" data-preview-strip="true">
+    <div class="nav-inner">
+      <a href="#flavors" class="brand">
+        <span class="brand-pill"><span>Lay's</span></span>
+        <span class="brand-text">LAY'S <small>CRUNCH LAB</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#flavors">Flavors</a>
+        <a href="#chapters">Chapters</a>
+        <a href="#grab">Grab a Bag</a>
+        <a href="#bundle">3-Pack</a>
+        <a href="#crunch">Crunch</a>
+        <a href="#qa">Q&amp;A</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="openPreviewBtn" class="btn-pill" type="button">Live Preview</button>
+        <button id="openBagBtn" class="btn-bag" type="button">
+          Bag <span id="bagCount" class="bag-badge tabular">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="flavors" class="hero-fan" aria-label="Curved 3D fan flavor carousel">
+      <div class="hero-rings">
+        <div class="hero-ring r1"></div>
+        <div class="hero-ring r2"></div>
+        <div class="hero-ring r3"></div>
+      </div>
+
+      <div class="hero-kicker">Swipe packets · Drag · Trackpad · Arrow keys</div>
+
+      <div id="fanStage" class="fan-stage" role="region" aria-label="Swipeable Lay's packets"></div>
+
+      <div class="hero-bottom-hud">
+        <div class="hero-title-row">
+          <button id="prevFlavorBtn" class="circle-arrow" type="button" aria-label="Previous flavor">‹</button>
+          <h1 id="heroTitle" class="hero-flavor-title">FLAMIN' HOT</h1>
+          <button id="nextFlavorBtn" class="circle-arrow" type="button" aria-label="Next flavor">›</button>
+        </div>
+        <div class="hero-controls-row">
+          <span id="heroPrice" class="hero-price-pill tabular">$3.49</span>
+          <button id="heroAddBtn" class="btn-cta-gold" type="button">Add to Bag</button>
+          <button id="replayIntroBtn" class="btn-pill" type="button">Replay</button>
+        </div>
+      </div>
+
+      <div id="heroOutlineNum" class="hero-outline-num tabular">05</div>
+    </section>
+
+    <section id="chapters" class="chapters-section" aria-label="Numbered editorial chapters">
+      <div class="wrap">
+        <article class="chapter-card">
+          <div class="chapter-ghost-num tabular">01</div>
+          <div>
+            <div class="chapter-kicker">Chapter 01 · The Bag</div>
+            <h2 class="chapter-title">Built to Protect</h2>
+            <p class="chapter-copy">A pillow of nitrogen cushions every ridged chip while a multi-layer foil laminate locks out humidity and light until the exact moment you tear it open.</p>
+          </div>
+          <div class="chapter-visual" id="chapVisual1" style="transform: rotate(-4deg)"></div>
+        </article>
+
+        <article class="chapter-card">
+          <div class="chapter-ghost-num tabular">02</div>
+          <div>
+            <div class="chapter-kicker">Chapter 02 · The Potato</div>
+            <h2 class="chapter-title">It Starts in the Soil</h2>
+            <p class="chapter-copy">Every chip begins as a whole potato — washed, peeled, and sliced within hours of arriving.</p>
+          </div>
+          <div class="chapter-visual" id="chapVisual2"></div>
+        </article>
+
+        <article class="chapter-card">
+          <div class="chapter-ghost-num tabular">03</div>
+          <div>
+            <div class="chapter-kicker">Chapter 03 · The Slice</div>
+            <h2 class="chapter-title">Cut Paper-Thin</h2>
+            <p class="chapter-copy">Precision rotary blades shave each potato into whisper-thin discs that blister into a clean, shattering golden crunch.</p>
+          </div>
+          <div class="chapter-visual" id="chapVisual3"></div>
+        </article>
+
+        <article class="chapter-card">
+          <div class="chapter-ghost-num tabular">04</div>
+          <div>
+            <div class="chapter-kicker">Chapter 04 · The Burst</div>
+            <h2 class="chapter-title">Crunch Burst</h2>
+            <p class="chapter-copy">Bold crimson heat bonded straight onto warm potato oil for unmistakable flavor velocity from bag tear to final crumb.</p>
+            <div class="speed-readout">
+              <span>Wind Speed</span>
+              <strong id="windSpeed" class="tabular">39.2</strong>
+              <span>chips / sec</span>
+            </div>
+          </div>
+          <div class="chapter-visual" id="chapVisual4" style="transform: rotate(-3deg)"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="grab" class="cream-section" aria-label="Grab a Bag catalog">
+      <div class="wrap">
+        <h2 class="cream-title">Grab a Bag</h2>
+        <p style="margin:0;color:rgba(21,18,16,0.68);font-weight:600">Tap any vibrant flavor card to drop a bag straight into your basket.</p>
+        <div id="grabGrid" class="grab-grid"></div>
+
+        <div id="bundle" class="bundle-card" aria-label="Build your 3 pack bundle builder">
+          <div>
+            <div class="chapter-kicker">Pick Any 3 · Save $1.49</div>
+            <h2 class="chapter-title" style="margin-top:8px">Build Your 3 Pack &amp; Save $1.49</h2>
+            <p class="chapter-copy">Tap mini flavor packets below to fill all 3 slots and unlock instant bundle savings.</p>
+            <div id="bundleMiniGrid" class="bundle-mini-grid"></div>
+          </div>
+          <div>
+            <div id="bundleSlots" class="bundle-slots"></div>
+            <button id="bundleCtaBtn" class="btn-cta-gold" type="button" style="width:100%;padding:15px 22px;font-size:0.95rem">PICK 3 BAGS — $9.98</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="crunch" class="cream-section" style="padding-top:0" aria-label="Pick Your Crunch shelf">
+      <div class="wrap">
+        <h2 class="cream-title">Pick Your Crunch</h2>
+        <div id="shelfStrip" class="shelf-strip"></div>
+
+        <div id="qa" style="margin-top:76px">
+          <h2 class="cream-title">Q&amp;A</h2>
+          <div class="qa-list">
+            <details class="qa-item" open>
+              <summary>Are the chips made from real potatoes?</summary>
+              <p>Yes. Every bag begins with whole farm-grown potatoes sliced and cooked fast for an airy golden snap.</p>
+            </details>
+            <details class="qa-item">
+              <summary>Which flavor should I try first?</summary>
+              <p>Flamin' Hot is our flagship bold crunch, while All Dressed blends sweet, smoky, tangy, and salted notes.</p>
+            </details>
+            <details class="qa-item">
+              <summary>How do I keep an open bag crunchy?</summary>
+              <p>Press out excess air, fold the top twice, and seal with a clip away from direct heat or humidity.</p>
+            </details>
+            <details class="qa-item">
+              <summary>Where can I find allergen information?</summary>
+              <p>Dairy and seasoning allergen details are printed clearly on the back of every packet.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="newsletter-section" aria-label="Newsletter drop">
+      <div class="newsletter-grid">
+        <div>
+          <div class="chapter-kicker">Limited Drops</div>
+          <h2 class="newsletter-title">First Dibs on New Flavors</h2>
+          <p class="chapter-copy" style="margin-bottom:22px">Early access to small-batch taste-test invites and collector 3-packs.</p>
+          <form id="newsletterForm" class="newsletter-form">
+            <input id="newsletterEmail" type="email" placeholder="you@domain.com" required aria-label="Email address" />
+            <button class="btn-cta-gold" type="submit">Notify Me</button>
+          </form>
+        </div>
+        <div id="newsletterVisual" style="display:flex;justify-content:center;transform:rotate(6deg)"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-ghost">CRUNCHY</div>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="brand" style="margin-bottom:14px">
+          <span class="brand-pill"><span>Lay's</span></span>
+          <span class="brand-text">LAY'S <small>CRUNCH LAB</small></span>
+        </div>
+        <p style="margin:0;font-size:0.82rem;color:rgba(255,255,255,0.68)">Editorial chips &amp; snacks showcase.<br />Concept Build · 2026</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="#flavors">Flavors</a>
+        <a href="#chapters">Chapters</a>
+        <a href="#grab">Grab a Bag</a>
+        <a href="#bundle">3-Pack Builder</a>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <a href="#qa">Q&amp;A</a>
+        <a href="#crunch">Pick Your Crunch</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow</h4>
+        <a href="#flavors">Instagram</a>
+        <a href="#flavors">TikTok</a>
+        <a href="#flavors">YouTube</a>
+      </div>
+    </div>
+    <div class="footer-credit" aria-label="Developer credits">
+      <span>Developed By :- <strong>The Next Gen</strong></span>
+      <span>Developer :- <strong>Tanmay Dheple</strong></span>
+    </div>
+  </footer>
+
+  <div id="bagDrawer" class="backdrop drawer-backdrop" role="dialog" aria-modal="true" aria-label="Shopping bag">
+    <div class="drawer-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h2 style="margin:0;font-family:var(--font-display);text-transform:uppercase">Your Bag</h2>
+        <button id="closeBagBtn" class="btn-pill" type="button">Close</button>
+      </div>
+      <div id="bagItems" class="bag-items"></div>
+      <div style="border-top:1px solid var(--border-light);padding-top:14px">
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:12px">
+          <span>Subtotal</span>
+          <span id="bagSubtotal" class="tabular">$0.00</span>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button id="clearBagBtn" class="btn-pill" type="button" style="flex:1">Clear Bag</button>
+          <button id="checkoutBtn" class="btn-cta-gold" type="button" style="flex:2">Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="previewModal" class="backdrop modal-backdrop" role="dialog" aria-modal="true" aria-label="Clean Live Preview">
+    <div class="modal-card">
+      <div class="modal-bar">
+        <span>Clean Live Preview (Blob URL Sandbox)</span>
+        <button id="closePreviewBtn" class="btn-pill" type="button">Close</button>
+      </div>
+      <iframe id="previewFrame" title="LAY'S CRUNCH LAB Clean Preview"></iframe>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const toastEl = document.getElementById('toast');
+      let toastTimer;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      const FLAVORS = [
+        { id: 'classic', name: 'Classic', short: 'Classic', c1: '#B8860B', c2: '#4A3200', bag1: '#FFD533', bag2: '#C78A00', price: 3.49, img: './classic.jpg' },
+        { id: 'sour-cream-onion', name: 'Sour Cream & Onion', short: 'Sour Cream', c1: '#0E6B3A', c2: '#052915', bag1: '#1FA356', bag2: '#0A4D26', price: 3.49, img: './sour-cream-onion.jpg' },
+        { id: 'barbecue', name: 'Barbecue', short: 'BBQ', c1: '#9E3B10', c2: '#331002', bag1: '#D4571E', bag2: '#6B2106', price: 3.49, img: './barbecue.jpg' },
+        { id: 'salt-vinegar', name: 'Salt & Vinegar', short: 'Vinegar', c1: '#0D5B9E', c2: '#04213B', bag1: '#1A86D9', bag2: '#073A6B', price: 3.49, img: './salt-vinegar.jpg' },
+        { id: 'flamin-hot', name: "Flamin' Hot", short: 'Flamin Hot', c1: '#B30A1A', c2: '#3B0208', bag1: '#E31828', bag2: '#75040E', price: 3.49, img: './flamin-hot.jpg' },
+        { id: 'cheddar', name: 'Cheddar & Sour Cream', short: 'Cheddar', c1: '#C24E00', c2: '#3D1700', bag1: '#F27316', bag2: '#8A3200', price: 3.49, img: './cheddar.jpg' },
+        { id: 'all-dressed', name: 'All Dressed', short: 'Dressed', c1: '#6E1C8A', c2: '#240630', bag1: '#9B30BF', bag2: '#460E5C', price: 3.69, img: './all-dressed.jpg' },
+        { id: 'bacon-cheese', name: 'Bacon Grilled Cheese', short: 'Bacon', c1: '#B84200', c2: '#361200', bag1: '#E0641F', bag2: '#6E2600', price: 3.69, img: './bacon-cheese.jpg' }
+      ];
+
+      function makePacketImg(f, cls = '') {
+        return `<img src="${f.img}" alt="${f.name} Lay's packet" class="${cls}" loading="lazy" />`;
+      }
+
+      const introOverlay = document.getElementById('introOverlay');
+      const introCounter = document.getElementById('introCounter');
+      const introChips = document.getElementById('introChips');
+      let introDone = false;
+      let introRaf = 0;
+
+      for (let i = 0; i < 10; i++) {
+        const chip = document.createElement('div');
+        chip.className = 'intro-chip-item';
+        chip.style.left = `${8 + (i * 9.2) % 84}%`;
+        chip.style.top = `${12 + ((i * 23) % 72)}%`;
+        chip.style.animationDelay = `${(i * 0.22).toFixed(2)}s`;
+        chip.innerHTML = `<svg viewBox="0 0 80 60"><ellipse cx="40" cy="30" rx="34" ry="22" fill="#FFD15C" stroke="#FFF1B0" stroke-width="2"/><path d="M16 26 Q40 36 64 22" fill="none" stroke="rgba(120,70,0,0.28)" stroke-width="3"/></svg>`;
+        introChips.appendChild(chip);
+      }
+
+      function finishIntro() {
+        if (introDone) return;
+        introDone = true;
+        cancelAnimationFrame(introRaf);
+        introOverlay.classList.add('is-done');
+      }
+
+      function playIntro() {
+        introDone = false;
+        introOverlay.classList.remove('is-done', 'is-flash');
+        if (reducedMotion) return finishIntro();
+        const start = performance.now();
+        const duration = 1550;
+        const tick = now => {
+          if (introDone) return;
+          const p = Math.min(1, (now - start) / duration);
+          const val = Math.round(p * 100);
+          introCounter.textContent = String(val).padStart(3, '0');
+          if (p < 1) {
+            introRaf = requestAnimationFrame(tick);
+          } else {
+            introOverlay.classList.add('is-flash');
+            setTimeout(finishIntro, 420);
+          }
+        };
+        introRaf = requestAnimationFrame(tick);
+      }
+
+      document.getElementById('skipIntroBtn').addEventListener('click', finishIntro);
+      document.getElementById('replayIntroBtn').addEventListener('click', playIntro);
+      playIntro();
+
+      let activeIndex = 4;
+      const heroSection = document.getElementById('flavors');
+      const fanStage = document.getElementById('fanStage');
+      const heroTitle = document.getElementById('heroTitle');
+      const heroPrice = document.getElementById('heroPrice');
+      const heroOutlineNum = document.getElementById('heroOutlineNum');
+
+      const cardEls = FLAVORS.map((f, idx) => {
+        const card = document.createElement('div');
+        card.className = 'fan-card';
+        card.innerHTML = makePacketImg(f);
+        card.addEventListener('click', () => {
+          if (idx !== activeIndex) setActiveFlavor(idx);
+        });
+        fanStage.appendChild(card);
+        return card;
+      });
+
+      function circularOffset(idx, active, total) {
+        let diff = idx - active;
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+        return diff;
+      }
+
+      function layoutFan(dragOffsetPx = 0) {
+        const isMobile = window.innerWidth < 720;
+        const spacing = isMobile ? Math.min(108, window.innerWidth * 0.25) : Math.min(176, window.innerWidth * 0.145);
+        const dragStep = dragOffsetPx / Math.max(120, spacing);
+
+        cardEls.forEach((el, idx) => {
+          const d = circularOffset(idx, activeIndex, FLAVORS.length) + dragStep;
+          const absD = Math.abs(d);
+          const x = d * spacing;
+          const y = Math.pow(absD, 1.48) * (isMobile ? 16 : 22);
+          const rot = d * (isMobile ? 9 : 11);
+          const scale = Math.max(0.56, 1.08 - absD * 0.14);
+          const z = Math.round(30 - absD * 5);
+          const opacity = absD > 3.6 ? 0 : Math.max(0.32, 1 - absD * 0.18);
+
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateZ(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          el.style.zIndex = String(z);
+          el.style.opacity = opacity.toFixed(2);
+        });
+      }
+
+      function setActiveFlavor(idx) {
+        activeIndex = (idx + FLAVORS.length) % FLAVORS.length;
+        const f = FLAVORS[activeIndex];
+        heroSection.style.setProperty('--hero-c1', f.c1);
+        heroSection.style.setProperty('--hero-c2', f.c2);
+        heroTitle.textContent = f.name;
+        heroPrice.textContent = `$${f.price.toFixed(2)}`;
+        heroOutlineNum.textContent = String(activeIndex + 1).padStart(2, '0');
+        layoutFan(0);
+      }
+
+      document.getElementById('prevFlavorBtn').addEventListener('click', () => setActiveFlavor(activeIndex - 1));
+      document.getElementById('nextFlavorBtn').addEventListener('click', () => setActiveFlavor(activeIndex + 1));
+      window.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') setActiveFlavor(activeIndex + 1);
+        if (e.key === 'ArrowLeft') setActiveFlavor(activeIndex - 1);
+      });
+      window.addEventListener('resize', () => layoutFan(0));
+
+      let startX = 0, startY = 0, deltaX = 0, dragging = false, wheelLock = 0;
+
+      fanStage.addEventListener('pointerdown', e => {
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        deltaX = 0;
+        cardEls.forEach(c => c.classList.add('is-dragging'));
+        fanStage.setPointerCapture(e.pointerId);
+      });
+      fanStage.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dy) > Math.abs(dx) * 1.4 && Math.abs(dx) < 20) return;
+        deltaX = dx;
+        layoutFan(dx * 0.85);
+      });
+      const endDrag = e => {
+        if (!dragging) return;
+        dragging = false;
+        if (e && fanStage.hasPointerCapture(e.pointerId)) fanStage.releasePointerCapture(e.pointerId);
+        cardEls.forEach(c => c.classList.remove('is-dragging'));
+        if (Math.abs(deltaX) > 48) {
+          setActiveFlavor(activeIndex + (deltaX < 0 ? 1 : -1));
+        } else {
+          layoutFan(0);
+        }
+        deltaX = 0;
+      };
+      fanStage.addEventListener('pointerup', endDrag);
+      fanStage.addEventListener('pointercancel', endDrag);
+
+      heroSection.addEventListener('wheel', e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 26) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now < wheelLock) return;
+        wheelLock = now + 380;
+        setActiveFlavor(activeIndex + (e.deltaX > 0 ? 1 : -1));
+      }, { passive: false });
+
+      setActiveFlavor(4);
+
+      const hot = FLAVORS[4];
+      document.getElementById('chapVisual1').innerHTML = makePacketImg(hot);
+      document.getElementById('chapVisual2').innerHTML = `<img src="./potato-soil.jpg" alt="Harvested potatoes in soil" class="wide-photo" loading="lazy" />`;
+      document.getElementById('chapVisual3').innerHTML = `<img src="./crunch-macro.jpg" alt="Paper-thin golden potato chips" class="wide-photo" loading="lazy" />`;
+      document.getElementById('chapVisual4').innerHTML = makePacketImg(hot);
+      document.getElementById('newsletterVisual').innerHTML = `<div style="width:220px">${makePacketImg(hot)}</div>`;
+
+      const windSpeedEl = document.getElementById('windSpeed');
+      let speedToggle = false;
+      if (!reducedMotion) {
+        setInterval(() => {
+          speedToggle = !speedToggle;
+          windSpeedEl.textContent = speedToggle ? '40.1' : '39.2';
+        }, 1600);
+      }
+
+      const bag = new Map();
+      const bagCount = document.getElementById('bagCount');
+      const bagItems = document.getElementById('bagItems');
+      const bagSubtotal = document.getElementById('bagSubtotal');
+
+      function addToBag(item) {
+        const prev = bag.get(item.id);
+        if (prev) prev.qty += item.qty;
+        else bag.set(item.id, { ...item });
+        renderBag();
+        showToast(`Added ${item.name}`);
+      }
+
+      function renderBag() {
+        let totalQty = 0, subtotal = 0;
+        bagItems.innerHTML = '';
+        if (bag.size === 0) bagItems.innerHTML = '<p style="opacity:0.6;font-size:0.9rem">Your bag is empty.</p>';
+        bag.forEach((item, key) => {
+          totalQty += item.qty;
+          subtotal += item.price * item.qty;
+          const row = document.createElement('div');
+          row.className = 'bag-item';
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:800;font-size:0.9rem">${item.name}</div>
+              <div class="tabular" style="font-size:0.76rem;opacity:0.7">$${item.price.toFixed(2)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button class="btn-pill" data-a="dec" type="button">−</button>
+              <span class="tabular" style="min-width:18px;text-align:center;font-weight:800">${item.qty}</span>
+              <button class="btn-pill" data-a="inc" type="button">+</button>
+              <button class="btn-pill" data-a="rem" type="button">✕</button>
+            </div>
+          `;
+          row.querySelector('[data-a="dec"]').addEventListener('click', () => {
+            if (item.qty <= 1) bag.delete(key); else item.qty -= 1;
+            renderBag();
+          });
+          row.querySelector('[data-a="inc"]').addEventListener('click', () => { item.qty += 1; renderBag(); });
+          row.querySelector('[data-a="rem"]').addEventListener('click', () => { bag.delete(key); renderBag(); });
+          bagItems.appendChild(row);
+        });
+        bagCount.textContent = String(totalQty);
+        bagSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+      }
+
+      document.getElementById('heroAddBtn').addEventListener('click', () => {
+        const f = FLAVORS[activeIndex];
+        addToBag({ id: f.id, name: f.name, price: f.price, qty: 1 });
+      });
+
+      const bagDrawer = document.getElementById('bagDrawer');
+      document.getElementById('openBagBtn').addEventListener('click', () => bagDrawer.classList.add('open'));
+      document.getElementById('closeBagBtn').addEventListener('click', () => bagDrawer.classList.remove('open'));
+      bagDrawer.addEventListener('click', e => { if (e.target === bagDrawer) bagDrawer.classList.remove('open'); });
+      document.getElementById('clearBagBtn').addEventListener('click', () => { bag.clear(); renderBag(); showToast('Bag cleared'); });
+      document.getElementById('checkoutBtn').addEventListener('click', () => {
+        if (!bag.size) return showToast('Add a bag first');
+        bag.clear();
+        renderBag();
+        bagDrawer.classList.remove('open');
+        showToast('Order placed — crunch sealed!');
+      });
+
+      const grabGrid = document.getElementById('grabGrid');
+      const shelfStrip = document.getElementById('shelfStrip');
+      const bundleMiniGrid = document.getElementById('bundleMiniGrid');
+      const bundleSlots = document.getElementById('bundleSlots');
+      const bundleCtaBtn = document.getElementById('bundleCtaBtn');
+      const bundle = [];
+
+      FLAVORS.forEach(f => {
+        const card = document.createElement('article');
+        card.className = 'grab-card';
+        card.style.background = `linear-gradient(160deg, ${f.bag1}, ${f.bag2})`;
+        card.innerHTML = `<div class="grab-card-name">${f.name}</div>${makePacketImg(f)}<div class="grab-card-foot"><span class="tabular">$${f.price.toFixed(2)}</span><span>+ Add</span></div>`;
+        card.addEventListener('click', () => addToBag({ id: f.id, name: f.name, price: f.price, qty: 1 }));
+        grabGrid.appendChild(card);
+
+        const shelf = document.createElement('div');
+        shelf.className = 'shelf-item';
+        shelf.innerHTML = `${makePacketImg(f)}<strong>${f.name}</strong><span class="tabular" style="opacity:0.65;font-weight:700">$${f.price.toFixed(2)}</span>`;
+        shelfStrip.appendChild(shelf);
+
+        const mini = document.createElement('button');
+        mini.type = 'button';
+        mini.className = 'mini-pick';
+        mini.style.background = `linear-gradient(160deg, ${f.c1}, ${f.c2})`;
+        mini.innerHTML = `${makePacketImg(f)}<span>${f.short}</span>`;
+        mini.addEventListener('click', () => {
+          if (bundle.length >= 3) return showToast('3 slots full — tap Remove to swap');
+          bundle.push(f);
+          renderBundle();
+        });
+        bundleMiniGrid.appendChild(mini);
+      });
+
+      function renderBundle() {
+        bundleSlots.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const picked = bundle[i];
+          const slot = document.createElement('div');
+          slot.className = `bundle-slot ${picked ? 'filled' : ''}`;
+          if (picked) {
+            slot.innerHTML = `${makePacketImg(picked)}<span>${picked.name}</span><button class="rem-link" type="button">Remove</button>`;
+            slot.querySelector('.rem-link').addEventListener('click', () => { bundle.splice(i, 1); renderBundle(); });
+          } else {
+            slot.innerHTML = `<span style="opacity:0.5;font-family:var(--font-display);font-size:1.8rem">${i + 1}</span>`;
+          }
+          bundleSlots.appendChild(slot);
+        }
+        bundleCtaBtn.textContent = bundle.length === 3 ? 'ADD TO BASKET — $9.98' : `PICK ${3 - bundle.length} MORE — $9.98`;
+      }
+      bundleCtaBtn.addEventListener('click', () => {
+        if (bundle.length < 3) return showToast('Pick 3 bags to save $1.49');
+        const names = bundle.map(b => b.name).join(' · ');
+        addToBag({ id: `bundle-${bundle.map(b => b.id).sort().join('-')}`, name: `3-Pack (${names})`, price: 9.98, qty: 1 });
+        bundle.length = 0;
+        renderBundle();
+      });
+      renderBundle();
+
+      document.getElementById('newsletterForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('newsletterEmail').value.trim();
+        if (!email) return;
+        e.target.reset();
+        showToast(`Drop alerts enabled for ${email}`);
+      });
+
+      const previewModal = document.getElementById('previewModal');
+      const previewFrame = document.getElementById('previewFrame');
+      let lastBlobUrl = '';
+
+      document.getElementById('openPreviewBtn').addEventListener('click', () => {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[data-preview-strip="true"], #introOverlay, #previewModal, #bagDrawer, #toast').forEach(n => n.remove());
+        if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+        lastBlobUrl = URL.createObjectURL(new Blob(['<!DOCTYPE html>' + clone.outerHTML], { type: 'text/html' }));
+        previewFrame.src = lastBlobUrl;
+        previewModal.classList.add('open');
+      });
+      const closePreview = () => {
+        previewModal.classList.remove('open');
+        previewFrame.src = 'about:blank';
+        if (lastBlobUrl) { URL.revokeObjectURL(lastBlobUrl); lastBlobUrl = ''; }
+      };
+      document.getElementById('closePreviewBtn').addEventListener('click', closePreview);
+      previewModal.addEventListener('click', e => { if (e.target === previewModal) closePreview(); });
+    })();
+  </script>
+</body>
+</html>
